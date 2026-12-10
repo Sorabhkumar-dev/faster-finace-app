@@ -13,7 +13,7 @@ class WebSocketClientTest {
 
     @Test
     fun testInitialStateIsDisconnected() {
-        val client = KtorWebSocketClient()
+        val client = KtorWebSocketClient(HttpClientFactory.create(MockEngine { respondOk() }))
         assertEquals(WebSocketState.Disconnected, client.connectionState.value)
     }
 

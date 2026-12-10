@@ -1,8 +1,11 @@
 package com.faster.finace.repos
 
+import com.faster.finace.network.HttpClientFactory
 import com.faster.finace.network.WebSocketClient
 import com.faster.finace.network.WebSocketMessage
 import com.faster.finace.network.WebSocketState
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respondOk
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,10 +30,12 @@ class FakeWebSocketClient(
 
 class BinanceCryptoRepositoryTest {
 
+    private fun createTestHttpClient() = HttpClientFactory.create(MockEngine { respondOk() })
+
     @Test
     fun testInitialTop10SymbolsEmitted() = runTest {
         val fakeClient = FakeWebSocketClient(emptyList())
-        val repository = BinanceCryptoRepositoryImpl(fakeClient)
+        val repository = BinanceCryptoRepositoryImpl(fakeClient, createTestHttpClient())
 
         val emission = repository.getTop10CryptoTickers().take(1).toList().first()
         assertEquals(10, emission.size)
@@ -58,7 +63,7 @@ class BinanceCryptoRepositoryTest {
         """.trimIndent()
 
         val fakeClient = FakeWebSocketClient(listOf(WebSocketMessage.Text(btcTickerJson)))
-        val repository = BinanceCryptoRepositoryImpl(fakeClient)
+        val repository = BinanceCryptoRepositoryImpl(fakeClient, createTestHttpClient())
 
         val emissions = repository.getTop10CryptoTickers().take(2).toList()
         val updatedList = emissions.last()

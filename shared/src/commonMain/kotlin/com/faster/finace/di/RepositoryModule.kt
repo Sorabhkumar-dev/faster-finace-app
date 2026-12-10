@@ -5,5 +5,5 @@ import com.faster.finace.repos.BinanceCryptoRepositoryImpl
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    single<BinanceCryptoRepository> { BinanceCryptoRepositoryImpl(get()) }
+    single<BinanceCryptoRepository> { BinanceCryptoRepositoryImpl(get(), get()) }
 }
